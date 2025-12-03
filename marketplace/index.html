@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SNToken - Marketplace</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #050816;
+      color: #e5e7eb;
+    }
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 22px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: #0b1220;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #f9fafb;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    .wallet {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .wallet-status {
+      font-size: 14px;
+      color: #d1d5db;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #111827;
+      border-radius: 14px;
+      padding: 18px 18px 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      border: 1px solid #1f2937;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #f3f4f6;
+      letter-spacing: 0.01em;
+    }
+    .label {
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    .price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #60a5fa;
+    }
+    button {
+      background: #3b82f6;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    button:hover:not(:disabled) {
+      background: #60a5fa;
+      transform: translateY(-1px);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    input {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    li {
+      padding: 10px 12px;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      background: #0b1220;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #e5e7eb;
+      font-size: 14px;
+    }
+    .scroll-list {
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .marketplace-list li {
+      align-items: center;
+      gap: 10px;
+    }
+    .token-card-item {
+      padding: 0;
+      border: none;
+      background: transparent;
+      display: block;
+    }
+    .token-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px;
+      border-radius: 16px;
+      background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.35), transparent 55%), #020617;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.75);
+    }
+    .token-card-visual {
+      border-radius: 12px;
+      overflow: hidden;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      max-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0;
+    }
+    .token-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .token-card-visual img {
+      display: block;
+      width: auto;
+      height: 68px;
+      max-width: 100%;
+    }
+    .token-card-header {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+    }
+    .token-card--new {
+      animation: mint-pop 0.45s ease-out;
+    }
+    @keyframes mint-pop {
+      0% {
+        transform: scale(0.85);
+        opacity: 0;
+      }
+      60% {
+        transform: scale(1.05);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+    .token-card-number-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+      opacity: 0.9;
+    }
+    .token-card-number-main {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #f9fafb;
+      line-height: 1.1;
+    }
+    .rarity-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      border-radius: 999px;
+      padding: 4px 10px;
+      margin-left: 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      white-space: nowrap;
+    }
+    .rarity-badge-line-number {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+    .rarity-badge-line-tier {
+      font-size: 0.68rem;
+      opacity: 0.9;
+    }
+    .rarity-mythic {
+      background: rgba(250, 204, 21, 0.12);
+      color: #facc15;
+    }
+    .rarity-legendary {
+      background: rgba(129, 140, 248, 0.16);
+      color: #a855f7;
+    }
+    .rarity-rare {
+      background: rgba(45, 212, 191, 0.14);
+      color: #22c55e;
+    }
+    .rarity-uncommon {
+      background: rgba(96, 165, 250, 0.14);
+      color: #60a5fa;
+    }
+    .rarity-common {
+      background: rgba(156, 163, 175, 0.12);
+      color: #9ca3af;
+    }
+    .token-card-meta {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+      opacity: 0.9;
+    }
+    .rarity-strip {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #0b1220;
+      text-align: center;
+    }
+    .rarity-strip.rarity-mythic { background: linear-gradient(90deg, #facc15, #f97316, #fb923c); color: #0f172a; }
+    .rarity-strip.rarity-legendary { background: linear-gradient(90deg, #3b82f6, #a855f7, #f97316); color: #0f172a; }
+    .rarity-strip.rarity-rare { background: linear-gradient(90deg, #22c55e, #14b8a6, #0ea5e9); color: #052e16; }
+    .rarity-strip.rarity-uncommon { background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899); color: #0f172a; }
+    .rarity-strip.rarity-common { background: linear-gradient(90deg, #0ea5e9, #6366f1, #334155); color: #e5e7eb; }
+    .token-card-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .marketplace-controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .marketplace-controls select,
+    .list-controls select {
+      background-color: #020617;
+      border: 1px solid #1f2937;
+      color: #e5e7eb;
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+    }
+    .marketplace-columns {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .marketplace-column h3 {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+    .card-note {
+      margin: 0 0 8px 0;
+      font-size: 0.9rem;
+      color: #9ca3af;
+      opacity: 0.9;
+    }
+    @media (min-width: 768px) {
+      .marketplace-columns {
+        flex-direction: row;
+      }
+      .marketplace-column {
+        flex: 1;
+      }
+    }
+    @media (max-width: 900px) {
+      .app {
+        padding: 20px 16px 32px;
+        gap: 14px;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .wallet {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      .grid {
+        grid-template-columns: 1fr !important;
+      }
+      .card {
+        padding: 14px;
+        gap: 10px;
+        width: 100%;
+      }
+      .token-card {
+        padding: 12px;
+        gap: 5px;
+      }
+      .token-card-number-main {
+        font-size: 1.7rem;
+      }
+      .marketplace-controls {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+    .list-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+    }
+    .mint-next-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.75;
+      margin-bottom: 4px;
+    }
+    .mint-next-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .mint-price {
+      font-size: 0.9rem;
+      opacity: 0.85;
+      margin-bottom: 12px;
+    }
+    .status-bar {
+      margin-top: 6px;
+      padding: 10px 12px;
+      background: #0b1220;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      color: #cbd5e1;
+      font-size: 13px;
+      min-height: 22px;
+    }
+    footer {
+      text-align: center;
+      color: #6b7280;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <div class="title">SNToken</div>
+        <div class="subtitle">Buy, own and trade unique numbers on Ethereum</div>
+      </div>
+      <div class="wallet">
+        <div class="wallet-status">
+          Wallet: <span id="wallet-address">Not connected</span>
+        </div>
+        <button id="connect-btn">Connect wallet</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Buy new number</h2>
+        <p class="mint-next-label">Next number</p>
+        <div class="mint-next-number" id="next-number">-</div>
+        <p class="mint-price">Price: <span id="price">-</span> ETH</p>
+        <button id="mint-btn" disabled>Buy the next number</button>
+      </section>
+
+      <section class="card">
+        <h2>My numbers</h2>
+        <p class="card-note">Numbers you own</p>
+        <div class="list-controls">
+          <label for="my-numbers-sort">Sort by:</label>
+          <select id="my-numbers-sort">
+            <option value="tokenIdAsc">Token ID ↑</option>
+            <option value="tokenIdDesc">Token ID ↓</option>
+            <option value="rarityAsc">Rarity ↑ (1→5)</option>
+            <option value="rarityDesc">Rarity ↓ (5→1)</option>
+          </select>
+        </div>
+        <ul id="my-numbers" class="scroll-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>List a number for sale</h2>
+        <label class="label" for="list-token-id">Token ID</label>
+        <input id="list-token-id" type="number" min="1" />
+        <label class="label" for="list-price">Price (ETH)</label>
+        <input id="list-price" type="text" />
+        <p id="list-fee-info"></p>
+        <p id="list-proceeds-info"></p>
+        <button id="list-btn" disabled>List for sale</button>
+      </section>
+
+      <section class="card">
+        <h2>Marketplace</h2>
+        <p class="card-note">Numbers for sale</p>
+        <div class="marketplace-controls">
+          <label for="marketplace-sort">Sort by:</label>
+          <select id="marketplace-sort">
+            <option value="tokenIdAsc">Token ID ↑</option>
+            <option value="tokenIdDesc">Token ID ↓</option>
+            <option value="priceAsc">Price ↑</option>
+            <option value="priceDesc">Price ↓</option>
+            <option value="rarityAsc">Rarity ↑ (1→5)</option>
+            <option value="rarityDesc">Rarity ↓ (5→1)</option>
+          </select>
+        </div>
+        <ul id="marketplace-list" class="marketplace-list scroll-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>My listings</h2>
+        <p class="card-note">Numbers you have listed for sale</p>
+        <div class="list-controls">
+          <label for="my-marketplace-sort">Sort by:</label>
+          <select id="my-marketplace-sort">
+            <option value="tokenIdAsc">Token ID ↑</option>
+            <option value="tokenIdDesc">Token ID ↓</option>
+            <option value="priceAsc">Price ↑</option>
+            <option value="priceDesc">Price ↓</option>
+            <option value="rarityAsc">Rarity ↑ (1→5)</option>
+            <option value="rarityDesc">Rarity ↓ (5→1)</option>
+          </select>
+        </div>
+        <ul id="my-marketplace-list" class="marketplace-list scroll-list"></ul>
+      </section>
+    </div>
+
+    <p id="status" class="status-bar"></p>
+    <footer>Running on Ethereum</footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.10.0/dist/ethers.umd.min.js"></script>
+  <script>
+    const NUMBER_TOKEN_ADDRESS = "0x9464C16f646AB7eD45d2629e02dC9D2942E6c599"; // esim. 0x1234...
+    const MARKETPLACE_ADDRESS = "0x0d1Ecb4aA1691CDE41eD1e6Ecc60bcc6863F7a5E";
+    const NUMBER_TOKEN_ABI = [
+      "function currentPrice() view returns (uint256)",
+      "function mintNext() payable",
+      "function nextNumber() view returns (uint256)",
+      "function ownerOf(uint256 tokenId) view returns (address)",
+      "function approve(address to, uint256 tokenId)",
+      "function rarityTier(uint256 tokenId) view returns (uint8)"
+    ];
+    const MARKETPLACE_ABI = [
+      "function list(uint256 tokenId, uint256 price) external",
+      "function cancel(uint256 tokenId) external",
+      "function buy(uint256 tokenId) external payable",
+      "function listings(uint256 tokenId) view returns (address seller, uint256 price)",
+      "function feeBps() view returns (uint256)",
+      "function feeRecipient() view returns (address)",
+      "function updatePrice(uint256 tokenId, uint256 newPrice) external"
+    ];
+
+    let provider;
+    let signer;
+    let contract;
+    let marketplace;
+    let readProvider;
+    let readContract;
+    let readMarketplace;
+    let currentAddress;
+    let currentFeeBps = 0;
+
+    const connectBtn = document.getElementById("connect-btn");
+    const mintBtn = document.getElementById("mint-btn");
+    const walletSpan = document.getElementById("wallet-address");
+    const priceSpan = document.getElementById("price");
+    const nextNumberSpan = document.getElementById("next-number");
+    const statusP = document.getElementById("status");
+    const myNumbersList = document.getElementById("my-numbers");
+    const myNumbersSortSelect = document.getElementById("my-numbers-sort");
+    const listTokenIdInput = document.getElementById("list-token-id");
+    const listPriceInput = document.getElementById("list-price");
+    const listBtn = document.getElementById("list-btn");
+    const marketplaceList = document.getElementById("marketplace-list");
+    const myMarketplaceList = document.getElementById("my-marketplace-list");
+    const marketplaceSortSelect = document.getElementById("marketplace-sort");
+    const myMarketplaceSortSelect = document.getElementById("my-marketplace-sort");
+    const feeInfo = document.getElementById("fee-info");
+    const listFeeInfo = document.getElementById("list-fee-info");
+    const listProceedsInfo = document.getElementById("list-proceeds-info");
+    let allListingsCache = [];
+    let myListingsCache = [];
+    let myNumbersCache = [];
+    let lastMintedTokenId = null;
+
+    connectBtn.addEventListener("click", async () => {
+      try {
+        if (!window.ethereum) {
+          alert("MetaMask/crypto wallet not found");
+          return;
+        }
+
+        const accounts = await window.ethereum.request({
+          method: "eth_requestAccounts"
+        });
+
+        const address = accounts[0];
+        walletSpan.textContent = shortenAddress(address);
+        currentAddress = address;
+
+        provider = new ethers.BrowserProvider(window.ethereum);
+        signer = await provider.getSigner();
+        contract = new ethers.Contract(NUMBER_TOKEN_ADDRESS, NUMBER_TOKEN_ABI, signer);
+        marketplace = new ethers.Contract(MARKETPLACE_ADDRESS, MARKETPLACE_ABI, signer);
+
+        const network = await provider.getNetwork();
+        if (network.chainId !== 1n) { // Ethereum chainId
+          statusP.textContent = "⚠ Please switch MetaMask to Ethereum network";
+          mintBtn.disabled = true;
+          listBtn.disabled = true;
+          return;
+        }
+
+        statusP.textContent = "Connected to Ethereum";
+        mintBtn.disabled = false;
+        listBtn.disabled = false;
+
+        await loadMintInfo();
+        await loadMyNumbers();
+        await loadFeeInfo();
+        await loadMarketplaceListings();
+      } catch (err) {
+        console.error(err);
+        statusP.textContent = "Error connecting wallet";
+      }
+    });
+
+    function shortenAddress(addr) {
+      if (!addr) return "";
+      return addr.slice(0, 6) + "..." + addr.slice(-4);
+    }
+
+    async function initReadOnly() {
+      try {
+        if (typeof window.ethereum !== "undefined") {
+          readProvider = new ethers.BrowserProvider(window.ethereum);
+        } else {
+          readProvider = ethers.getDefaultProvider("homestead");
+        }
+        readContract = new ethers.Contract(NUMBER_TOKEN_ADDRESS, NUMBER_TOKEN_ABI, readProvider);
+        readMarketplace = new ethers.Contract(MARKETPLACE_ADDRESS, MARKETPLACE_ABI, readProvider);
+
+        await loadMintInfo();
+        await loadMarketplaceListings();
+        await loadMyNumbers();
+      } catch (err) {
+        console.error("Failed to initialize read-only provider/contracts", err);
+      }
+    }
+
+    function formatNumberWithThinSpace(value) {
+      try {
+        const formatter = new Intl.NumberFormat("en-US");
+        return formatter.format(value).replace(/,/g, " "); // thin space
+      } catch {
+        return String(value);
+      }
+    }
+
+    function getRarityInfo(tier) {
+      switch (tier) {
+        case 1:
+          return { label: "Tier 1 · Mythic", css: "rarity-badge rarity-mythic" };
+        case 2:
+          return { label: "Tier 2 · Legendary", css: "rarity-badge rarity-legendary" };
+        case 3:
+          return { label: "Tier 3 · Rare", css: "rarity-badge rarity-rare" };
+        case 4:
+          return { label: "Tier 4 · Uncommon", css: "rarity-badge rarity-uncommon" };
+        default:
+          return { label: "Tier 5 · Common", css: "rarity-badge rarity-common" };
+      }
+    }
+
+    function getTokenColor(tokenId) {
+      const h = (tokenId * 37) % 360;
+      return `hsl(${h}, 80%, 60%)`;
+    }
+
+    function rarityTierLocal(tokenId) {
+      if (tokenId === 1 || tokenId === 5001) return 1;
+
+      if (
+        (tokenId >= 2 && tokenId <= 10) ||
+        tokenId === 42 || tokenId === 67 || tokenId === 69 || tokenId === 77 ||
+        tokenId === 100 || tokenId === 420 || tokenId === 666 ||
+        tokenId === 1000 || tokenId === 5000 ||
+        tokenId === 1111 || tokenId === 2222 || tokenId === 3333 || tokenId === 4444 ||
+        tokenId === 1502
+      ) return 2;
+
+      if (
+        (tokenId >= 11 && tokenId <= 99) ||
+        tokenId === 111 || tokenId === 222 || tokenId === 333 || tokenId === 444 ||
+        tokenId === 555 || tokenId === 777 || tokenId === 888 || tokenId === 999 ||
+        tokenId === 2000 || tokenId === 3000 || tokenId === 4000
+      ) return 3;
+
+      if (tokenId >= 101 && tokenId <= 998) return 4;
+
+      if (tokenId >= 1001 && tokenId <= 4999) return 5;
+
+      return 5;
+    }
+
+    function svgFontSize(tokenId) {
+      const len = String(tokenId).length;
+      if (len === 1) return 148;
+      if (len === 2) return 122;
+      if (len === 3) return 98;
+      return 78;
+    }
+
+    function tierPalette(tier) {
+      if (tier === 1) return { c1: "#facc15", c2: "#f97316", c3: "#fb923c", badge: "MYTHIC" };
+      if (tier === 2) return { c1: "#3b82f6", c2: "#a855f7", c3: "#f97316", badge: "LEGENDARY" };
+      if (tier === 3) return { c1: "#22c55e", c2: "#14b8a6", c3: "#0ea5e9", badge: "RARE" };
+      if (tier === 4) return { c1: "#6366f1", c2: "#8b5cf6", c3: "#ec4899", badge: "UNCOMMON" };
+      return { c1: "#0ea5e9", c2: "#6366f1", c3: "#334155", badge: "COMMON" };
+    }
+
+    function buildTokenSvg(tokenId) {
+      const tier = rarityTierLocal(tokenId);
+      const { c1, c2, c3, badge } = tierPalette(tier);
+      const numberStr = String(tokenId);
+
+      return [
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' shape-rendering='geometricPrecision'>",
+          "<defs>",
+            "<linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>",
+              "<stop offset='0%' stop-color='", c1, "'/>",
+              "<stop offset='50%' stop-color='", c2, "'/>",
+              "<stop offset='100%' stop-color='", c3, "'/>",
+            "</linearGradient>",
+          "</defs>",
+          "<rect x='32' y='32' width='336' height='336' rx='48' fill='url(#g)' />",
+          "<text x='74' y='89' font-family='system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif' ",
+            "font-size='11' font-weight='700' fill='#e5e7eb' letter-spacing='0.18em'>",
+            badge,
+          "</text>",
+          "<text x='50%' y='55%' text-anchor='middle' font-family='system-ui' ",
+            "font-size='", svgFontSize(tokenId), "' font-weight='800' fill='#f9fafb'>",
+            numberStr,
+          "</text>",
+          "<text x='50%' y='72%' text-anchor='middle' font-family='system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif' ",
+            "font-size='22' font-weight='600' letter-spacing='8' fill='rgba(249,250,251,0.9)'>",
+            "SNToken",
+          "</text>",
+        "</svg>"
+      ].join("");
+    }
+
+    function svgToDataUrl(svg) {
+      return "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
+    }
+
+    function buildTokenImageSrc(tokenId) {
+      return svgToDataUrl(buildTokenSvg(tokenId));
+    }
+
+    function createTokenCardElement(tokenId, options = {}) {
+      const { priceEth, showPrice, buttonElements } = options;
+
+      const li = document.createElement("li");
+      li.classList.add("token-card-item");
+
+      const tier = rarityTierLocal(tokenId);
+      const rarityInfo = getRarityInfo(tier);
+      const numText = formatNumberWithThinSpace(tokenId);
+
+      const card = document.createElement("div");
+      card.className = "token-card";
+      if (lastMintedTokenId != null && tokenId === lastMintedTokenId) {
+        card.classList.add("token-card--new");
+        setTimeout(() => {
+          card.classList.remove("token-card--new");
+        }, 800);
+      }
+
+      const visual = document.createElement("div");
+      visual.className = "token-card-visual";
+      const img = document.createElement("img");
+      img.src = buildTokenImageSrc(tokenId);
+      img.alt = `SNToken #${tokenId} artwork`;
+      visual.appendChild(img);
+
+      const header = document.createElement("div");
+      header.className = "token-card-header";
+
+      const rarityBadge = document.createElement("span");
+      rarityBadge.className = rarityInfo.css;
+      const badgeNum = document.createElement("span");
+      badgeNum.className = "rarity-badge-line-number";
+      badgeNum.textContent = `#${numText}`;
+      const badgeTier = document.createElement("span");
+      badgeTier.className = "rarity-badge-line-tier";
+      badgeTier.textContent = rarityInfo.label;
+      rarityBadge.appendChild(badgeNum);
+      rarityBadge.appendChild(badgeTier);
+      header.appendChild(rarityBadge);
+
+      const topRow = document.createElement("div");
+      topRow.className = "token-card-top";
+      topRow.appendChild(visual);
+      topRow.appendChild(header);
+      card.appendChild(topRow);
+
+      if (showPrice && priceEth != null) {
+        const meta = document.createElement("div");
+        meta.className = "token-card-meta";
+        meta.textContent = `Price: ${priceEth} ETH`;
+        card.appendChild(meta);
+      }
+
+      if (buttonElements && buttonElements.length > 0) {
+        const actions = document.createElement("div");
+        actions.className = "token-card-actions";
+        buttonElements.forEach((btn) => actions.appendChild(btn));
+        card.appendChild(actions);
+      }
+
+      li.appendChild(card);
+      return li;
+    }
+
+    function updateSellerProceedsPreview() {
+      if (!listProceedsInfo) return;
+      const priceEthStr = listPriceInput.value.trim();
+      if (!priceEthStr || !currentFeeBps) {
+        listProceedsInfo.textContent = "";
+        return;
+      }
+
+      try {
+        const priceWei = ethers.parseEther(priceEthStr);
+        const netWei = (priceWei * BigInt(10000 - currentFeeBps)) / 10000n;
+        const netEth = ethers.formatEther(netWei);
+        const percent = currentFeeBps / 100;
+        listProceedsInfo.textContent = `You will receive approximately ${netEth} ETH after ${percent}% fee.`;
+      } catch (err) {
+        listProceedsInfo.textContent = "";
+      }
+    }
+
+    listPriceInput.addEventListener("input", () => {
+      updateSellerProceedsPreview();
+    });
+
+    if (marketplaceSortSelect) {
+      marketplaceSortSelect.addEventListener("change", () => {
+        renderMarketplaceLists();
+      });
+    }
+    if (myMarketplaceSortSelect) {
+      myMarketplaceSortSelect.addEventListener("change", () => {
+        renderMarketplaceLists();
+      });
+    }
+    if (myNumbersSortSelect) {
+      myNumbersSortSelect.addEventListener("change", () => {
+        renderMyNumbers();
+      });
+    }
+
+    function sortListings(list, selectEl) {
+      const mode = selectEl ? selectEl.value : "tokenIdAsc";
+      const sorted = [...list];
+
+      if (mode === "tokenIdAsc") {
+        sorted.sort((a, b) => a.tokenId - b.tokenId);
+      } else if (mode === "tokenIdDesc") {
+        sorted.sort((a, b) => b.tokenId - a.tokenId);
+      } else if (mode === "priceAsc") {
+        sorted.sort((a, b) => Number(a.priceWei - b.priceWei));
+      } else if (mode === "priceDesc") {
+        sorted.sort((a, b) => Number(b.priceWei - a.priceWei));
+      } else if (mode === "rarityAsc") {
+        sorted.sort((a, b) => rarityTierLocal(a.tokenId) - rarityTierLocal(b.tokenId));
+      } else if (mode === "rarityDesc") {
+        sorted.sort((a, b) => rarityTierLocal(b.tokenId) - rarityTierLocal(a.tokenId));
+      }
+
+      return sorted;
+    }
+
+    function sortOwnedNumbers(list) {
+      const mode = myNumbersSortSelect ? myNumbersSortSelect.value : "tokenIdAsc";
+      const sorted = [...list];
+
+      if (mode === "tokenIdAsc") {
+        sorted.sort((a, b) => a - b);
+      } else if (mode === "tokenIdDesc") {
+        sorted.sort((a, b) => b - a);
+      } else if (mode === "rarityAsc") {
+        sorted.sort((a, b) => rarityTierLocal(a) - rarityTierLocal(b));
+      } else if (mode === "rarityDesc") {
+        sorted.sort((a, b) => rarityTierLocal(b) - rarityTierLocal(a));
+      }
+      return sorted;
+    }
+
+    async function renderMarketplaceLists() {
+      if (!marketplaceList || !myMarketplaceList) return;
+
+      marketplaceList.innerHTML = "";
+      myMarketplaceList.innerHTML = "";
+
+      const sortedAll = sortListings(allListingsCache, marketplaceSortSelect);
+      const sortedMine = sortListings(myListingsCache, myMarketplaceSortSelect);
+
+      if (sortedAll.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No active listings";
+        marketplaceList.appendChild(li);
+      } else {
+        sortedAll.forEach((item) => {
+          const isSeller = currentAddress && item.seller.toLowerCase() === currentAddress.toLowerCase();
+          const buttons = [];
+
+          if (isSeller) {
+            const cancelBtn = document.createElement("button");
+            cancelBtn.textContent = "Cancel";
+            cancelBtn.onclick = async () => {
+              try {
+                statusP.textContent = "Canceling listing...";
+                const tx = await marketplace.cancel(item.tokenId);
+                await tx.wait();
+                statusP.textContent = "Listing canceled";
+                await loadMyNumbers();
+                await loadMarketplaceListings();
+              } catch (err) {
+                console.error(err);
+                statusP.textContent = "Cancel failed or rejected";
+              }
+            };
+            buttons.push(cancelBtn);
+          } else {
+            const buyBtn = document.createElement("button");
+            buyBtn.textContent = "Buy";
+            buyBtn.onclick = async () => {
+              try {
+                statusP.textContent = "Sending buy transaction...";
+                const tx = await marketplace.buy(item.tokenId, { value: item.priceWei });
+                await tx.wait();
+                statusP.textContent = "Purchase complete";
+
+                await loadMyNumbers();
+                await loadMarketplaceListings();
+              } catch (err) {
+                console.error(err);
+                statusP.textContent = "Buy failed or rejected";
+              }
+            };
+            buttons.push(buyBtn);
+          }
+
+          const li = createTokenCardElement(item.tokenId, {
+            showPrice: true,
+            priceEth: item.priceEth,
+            buttonElements: buttons
+          });
+          marketplaceList.appendChild(li);
+        });
+      }
+
+      if (!currentAddress) {
+        const li = document.createElement("li");
+        li.textContent = "Connect your wallet to see your listings";
+        myMarketplaceList.appendChild(li);
+      } else if (sortedMine.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "You have no active listings";
+        myMarketplaceList.appendChild(li);
+      } else {
+        sortedMine.forEach((item) => {
+          const cancelBtn = document.createElement("button");
+          cancelBtn.textContent = "Cancel";
+          cancelBtn.onclick = async () => {
+            try {
+              statusP.textContent = "Canceling listing...";
+              const tx = await marketplace.cancel(item.tokenId);
+              await tx.wait();
+              statusP.textContent = "Listing canceled";
+              await loadMyNumbers();
+              await loadMarketplaceListings();
+            } catch (err) {
+              console.error(err);
+              statusP.textContent = "Cancel failed or rejected";
+            }
+          };
+
+          const li = createTokenCardElement(item.tokenId, {
+            showPrice: true,
+            priceEth: item.priceEth,
+            badgeText: "My listing",
+            buttonElements: [cancelBtn]
+          });
+          myMarketplaceList.appendChild(li);
+        });
+      }
+    }
+
+    async function loadMintInfo() {
+      const c = contract || readContract;
+      if (!c) return;
+      try {
+        const [next, priceWei] = await Promise.all([
+          c.nextNumber(),
+          c.currentPrice()
+        ]);
+        if (nextNumberSpan) {
+          nextNumberSpan.textContent = formatNumberWithThinSpace(Number(next));
+        }
+        const priceEth = ethers.formatEther(priceWei);
+        priceSpan.textContent = priceEth;
+      } catch (err) {
+        console.error(err);
+        statusP.textContent = "Error loading mint info";
+      }
+    }
+
+    mintBtn.addEventListener("click", async () => {
+      const c = contract || readContract;
+      if (!c || !contract) {
+        statusP.textContent = "Connect your wallet to mint";
+        return;
+      }
+      statusP.textContent = "Sending transaction...";
+
+      try {
+        const next = await c.nextNumber();
+        lastMintedTokenId = Number(next);
+
+        const priceWei = await c.currentPrice();
+
+        const tx = await contract.mintNext({
+          value: priceWei
+        });
+
+        statusP.textContent = "Transaction sent, waiting for confirmation...";
+
+        const receipt = await tx.wait();
+        statusP.textContent = `Purchase confirmed in block ${receipt.blockNumber}`;
+
+        await loadMintInfo();
+        await loadMyNumbers();
+        await loadMarketplaceListings();
+      } catch (err) {
+        console.error(err);
+        statusP.textContent = "Purchase failed or rejected";
+      }
+    });
+
+    function renderMyNumbers() {
+      if (!myNumbersList) return;
+      myNumbersList.innerHTML = "";
+
+      if (!contract || !currentAddress) {
+        const li = document.createElement("li");
+        li.textContent = "Connect your wallet to see the numbers you own";
+        myNumbersList.appendChild(li);
+        return;
+      }
+
+      if (!myNumbersCache || myNumbersCache.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "You don't own any numbers yet";
+        myNumbersList.appendChild(li);
+        return;
+      }
+
+      const sorted = sortOwnedNumbers(myNumbersCache);
+      sorted.forEach((id) => {
+        const li = createTokenCardElement(id, {
+          showPrice: false,
+          priceEth: null,
+          buttonElements: []
+        });
+        myNumbersList.appendChild(li);
+      });
+    }
+
+    async function loadMyNumbers() {
+      renderMyNumbers();
+
+      if (!contract || !currentAddress) {
+        return;
+      }
+
+      try {
+        const next = await contract.nextNumber(); // BigInt
+        const max = Number(next); // ok for small MVP ranges
+
+        const addrLower = currentAddress.toLowerCase();
+        const owned = [];
+
+        for (let i = 1; i < max; i++) {
+          try {
+            const owner = await contract.ownerOf(i);
+            if (owner.toLowerCase() === addrLower) {
+              owned.push(i);
+            }
+          } catch (e) {
+            console.warn("ownerOf error for token", i, e);
+          }
+        }
+
+        myNumbersCache = owned;
+        renderMyNumbers();
+      } catch (err) {
+        console.error(err);
+        statusP.textContent = "Error loading your numbers";
+      }
+    }
+
+    async function loadMarketplaceListings() {
+      const m = marketplace || readMarketplace;
+      const c = contract || readContract;
+      if (!m || !c) return;
+
+      allListingsCache = [];
+      myListingsCache = [];
+      marketplaceList.innerHTML = "";
+      if (myMarketplaceList) {
+        myMarketplaceList.innerHTML = "";
+      }
+
+      try {
+        const next = await c.nextNumber();
+        const max = Number(next);
+
+        const addrLower = currentAddress ? currentAddress.toLowerCase() : null;
+
+        for (let i = 1; i < max; i++) {
+          const listing = await m.listings(i);
+          const seller = listing.seller;
+          const price = listing.price;
+
+          if (seller !== ethers.ZeroAddress && price > 0n) {
+            const priceEth = ethers.formatEther(price);
+
+            const item = {
+              tokenId: i,
+              seller,
+              priceWei: price,
+              priceEth
+            };
+            allListingsCache.push(item);
+            if (addrLower && seller.toLowerCase() === addrLower) {
+              myListingsCache.push(item);
+            }
+          }
+        }
+        renderMarketplaceLists();
+      } catch (err) {
+        console.error(err);
+        statusP.textContent = "Error loading marketplace listings";
+      }
+    }
+
+    listBtn.addEventListener("click", async () => {
+      if (!marketplace || !contract || !currentAddress) return;
+
+      const tokenId = Number(listTokenIdInput.value);
+      const priceEth = listPriceInput.value.trim();
+      if (!tokenId || !priceEth) {
+        statusP.textContent = "Please enter token ID and price";
+        return;
+      }
+
+      try {
+        statusP.textContent = "Approving marketplace for this token...";
+
+        const approveTx = await contract.approve(MARKETPLACE_ADDRESS, tokenId);
+        await approveTx.wait();
+
+        statusP.textContent = "Listing token for sale...";
+
+        const priceWei = ethers.parseEther(priceEth);
+        const tx = await marketplace.list(tokenId, priceWei);
+        await tx.wait();
+
+        statusP.textContent = "Token listed";
+        listTokenIdInput.value = "";
+        listPriceInput.value = "";
+        listProceedsInfo.textContent = "";
+        await loadMarketplaceListings();
+      } catch (err) {
+        console.error(err);
+        statusP.textContent = "Listing failed or rejected";
+      }
+    });
+
+    async function loadFeeInfo() {
+      if (!marketplace) return;
+      try {
+        const bps = await marketplace.feeBps();
+        currentFeeBps = Number(bps);
+        const percent = currentFeeBps / 100;
+        if (feeInfo) {
+          feeInfo.textContent = `Marketplace fee: ${percent}%`;
+        }
+        updateSellerProceedsPreview();
+      } catch (err) {
+        console.error(err);
+        if (feeInfo) {
+          feeInfo.textContent = "Marketplace fee: unknown";
+        }
+      }
+    }
+
+    window.addEventListener("load", () => {
+      initReadOnly();
+    });
+  </script>
+</body>
+</html>

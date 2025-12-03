@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SNTokens – Sequential Number Tokens</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+ <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    name="description"
+    content="SNTokens are unique on-chain numbers you can mint, own, and trade in a transparent marketplace."
+  />
+  <meta property="og:title" content="SNTokens – Own your place in the sequence" />
+  <meta
+    property="og:description"
+    content="Mint the next number on-chain and trade sequential number tokens in a transparent marketplace."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sn-token.com/" />
+  <meta property="og:image" content="https://sn-token.com/assets/og.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SNTokens – Sequential Number Tokens" />
+  <meta
+    name="twitter:description"
+    content="Own a number in a growing on-chain sequence. Mint, collect, and trade."
+  />
+  <meta name="twitter:image" content="https://sn-token.com/assets/og.svg" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-elevated: #020617;
+      --card: #0b1120;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.12);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --shadow-soft: 0 24px 60px rgba(15, 23, 42, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #020617 0, #020617 35%, #020617 100%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.8), transparent);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.8);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: none;
+    }
+
+    .nav-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: inherit;
+    }
+
+    @media (max-width: 480px) {
+      .nav-logo {
+        width: 34px;
+        height: 34px;
+      }
+      .nav-logo-main {
+        font-size: 0.82rem;
+      }
+      .nav-logo-sub {
+        font-size: 0.46rem;
+      }
+    }
+
+    .nav-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-title-main {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .nav-title-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .nav-link {
+      font-size: 0.9rem;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .nav-link:hover {
+      border-color: rgba(156, 163, 175, 0.4);
+      color: var(--text);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.06s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 12px 35px rgba(37, 99, 235, 0.6);
+    }
+
+    .btn-primary:hover {
+      background: #60a5fa;
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(37, 99, 235, 0.7);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(156, 163, 175, 0.35);
+    }
+
+    .btn-outline:hover {
+      color: var(--text);
+      border-color: rgba(156, 163, 175, 0.7);
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    .main {
+      flex: 1;
+    }
+
+    .section {
+      padding: 40px 20px;
+    }
+
+    .section-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+
+    .hero {
+      padding-top: 40px;
+      padding-bottom: 40px;
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 32px;
+    }
+
+    @media (min-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: center;
+      }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 4vw + 0.5rem, 3rem);
+      font-weight: 800;
+      margin: 14px 0 10px;
+    }
+
+    .hero-highlight {
+      background: linear-gradient(to right, #60a5fa, #a855f7, #f97316);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 0.98rem;
+      color: var(--muted);
+      max-width: 540px;
+      line-height: 1.6;
+    }
+
+    .hero-cta {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-meta {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .hero-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hero-meta-label {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+
+    .hero-meta-value {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hero-card {
+      background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.35), transparent 55%), var(--card);
+      border-radius: var(--radius-xl);
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 10px;
+    }
+
+    .hero-card-number {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .hero-card-caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .hero-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.75rem;
+    }
+
+    .hero-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--muted);
+    }
+
+    .hero-card {
+      position: relative;
+      background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.3), transparent 55%), #020617;
+      border-radius: var(--radius-xl);
+      padding: 16px 16px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      overflow: hidden;
+    }
+
+    .hero-orbit {
+      position: absolute;
+      inset: -10%;
+      background: radial-gradient(circle at 110% -20%, rgba(129, 140, 248, 0.33), transparent 60%);
+      pointer-events: none;
+      opacity: 0.85;
+      z-index: 0;
+    }
+
+    .hero-card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-card-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+    }
+
+    .hero-card-badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+    }
+
+    .hero-card-main {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 10px;
+      align-items: stretch;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 800px) {
+      .hero-card-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-token-card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 14px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 10px 11px 12px;
+    }
+
+    .hero-token-card--primary {
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+    }
+
+    .hero-token-card--small {
+      opacity: 0.9;
+    }
+
+    .hero-token-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .hero-token-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #f9fafb;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .hero-token-meta {
+      font-size: 0.78rem;
+      color: #9ca3af;
+    }
+
+    .hero-token-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-card-footer {
+      margin-top: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-card-footer-text {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+
+    .hero-orbit {
+      position: absolute;
+      inset: -10%;
+      background: radial-gradient(circle at 110% -20%, rgba(129, 140, 248, 0.33), transparent 60%);
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 580px;
+      margin-bottom: 20px;
+    }
+
+    .steps-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .steps-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .step-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 16px;
+      border: 1px solid var(--border);
+    }
+
+    .step-index {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .step-body {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .features-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 800px) {
+      .features-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .feature-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 16px;
+      border: 1px solid var(--border);
+    }
+
+    .feature-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .feature-body {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .contract-address {
+      display: inline-block;
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+    .contract-link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 6px 0 12px;
+    }
+    .contract-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .split-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    @media (min-width: 800px) {
+      .split-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .split-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 14px 14px 16px;
+    }
+
+    .split-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .split-list {
+      padding-left: 18px;
+      margin: 0;
+      list-style: disc;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .split-list li + li {
+      margin-top: 4px;
+    }
+
+    .stack-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    @media (min-width: 800px) {
+      .stack-grid {
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+    }
+
+    .stack-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 14px 14px 16px;
+    }
+
+    .stack-list {
+      padding-left: 18px;
+      margin: 0;
+      list-style: disc;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .stack-list li + li {
+      margin-top: 4px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.8rem;
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .roadmap-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 800px) {
+      .roadmap-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .roadmap-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 14px 14px 16px;
+    }
+
+    .roadmap-badge {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .roadmap-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .roadmap-body {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .faq-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .faq-item {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 10px 12px 12px;
+    }
+
+    .faq-q {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .faq-a {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .footer {
+      border-top: 1px solid rgba(15, 23, 42, 1);
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 1), #020617 52%);
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (min-width: 768px) {
+      .footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-link {
+      padding: 4px 0;
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .nav-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .nav-right {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .nav-title-main {
+        font-size: 0.95rem;
+      }
+      .nav-title-sub {
+        font-size: 0.7rem;
+      }
+      .section {
+        padding: 28px 16px;
+      }
+      .hero-title {
+        font-size: 2rem;
+        line-height: 1.2;
+      }
+      .hero-sub {
+        font-size: 0.98rem;
+      }
+      .eyebrow span {
+        font-size: 0.7rem;
+      }
+      .nav {
+        position: static;
+        backdrop-filter: none;
+      }
+    }
+    .footer-link:hover {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="nav">
+      <div class="nav-inner">
+        <div class="nav-left">
+          <div class="nav-logo">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="SNToken logo">
+              <defs>
+                <linearGradient id="sn-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3b82f6"/>
+                  <stop offset="40%" stop-color="#a855f7"/>
+                  <stop offset="100%" stop-color="#f97316"/>
+                </linearGradient>
+              </defs>
+
+              <rect x="10" y="10" width="80" height="80" rx="14" fill="url(#sn-grad)" />
+
+              <text x="50" y="52" text-anchor="middle"
+                    font-size="34" font-weight="800"
+                    fill="white"
+                    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+                SN
+              </text>
+
+              <text x="50" y="72" text-anchor="middle"
+                    font-size="12" font-weight="700"
+                    fill="rgba(255,255,255,0.85)"
+                    letter-spacing="0.06em"
+                    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+                TOKEN
+              </text>
+            </svg>
+          </div>
+          <div class="nav-title">
+            <div class="nav-title-main">SNToken</div>
+            <div class="nav-title-sub">Sequential Number Token</div>
+          </div>
+        </div>
+        <div class="nav-right">
+          <a href="#how-it-works" class="nav-link">How it works</a>
+          <a href="#features" class="nav-link">Features</a>
+          <a href="/marketplace/" class="btn btn-primary">
+            Open Marketplace
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="section hero">
+        <div class="section-inner hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span>ON-CHAIN COLLECTIBLE</span>
+            </div>
+            <h1 class="hero-title">
+              Own the <span class="hero-highlight">sequence</span>, not just the number.
+            </h1>
+            <p class="hero-sub">
+              SNTokens (Sequential Number Tokens) are unique, on-chain numbers minted in strict order.
+              Early numbers become scarce as the sequence grows, creating a simple, transparent game of
+              timing and rarity.
+            </p>
+
+            <div class="hero-cta">
+              <a href="/marketplace/" class="btn btn-primary">
+                Open Marketplace
+              </a>
+              <a href="#how-it-works" class="btn btn-outline">
+                Learn how it works
+              </a>
+            </div>
+
+            <div class="hero-meta">
+              <div class="hero-meta-item">
+                <div class="hero-meta-label">Concept</div>
+                <div class="hero-meta-value">Sequential Number Token</div>
+              </div>
+              <div class="hero-meta-item">
+                <div class="hero-meta-label">Network</div>
+                <div class="hero-meta-value">Ethereum</div>
+              </div>
+              <div class="hero-meta-item">
+                <div class="hero-meta-label">Core actions</div>
+                <div class="hero-meta-value">Mint · Collect · Trade</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-orbit"></div>
+
+            <div class="hero-card-header-row">
+              <div class="hero-card-label">Live preview</div>
+              <div class="hero-card-badge">SNTokens</div>
+            </div>
+
+            <div class="hero-card-main">
+              <div class="hero-token-card hero-token-card--primary">
+                <div class="hero-token-label">Number</div>
+                <div class="hero-token-value">42</div>
+                <div class="hero-token-meta">For sale · 0.01 ETH</div>
+              </div>
+
+              <div class="hero-token-stack">
+                <div class="hero-token-card hero-token-card--small">
+                  <div class="hero-token-label">Number</div>
+                  <div class="hero-token-value">7</div>
+                  <div class="hero-token-meta">Owned</div>
+                </div>
+                <div class="hero-token-card hero-token-card--small">
+                  <div class="hero-token-label">Number</div>
+                  <div class="hero-token-value">128</div>
+                  <div class="hero-token-meta">Listed · 0.004 ETH</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-card-footer">
+              <span class="hero-card-footer-text">
+                Numbers are minted in sequence. Early positions and special patterns can become highly collectible.
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how-it-works">
+        <div class="section-inner">
+          <h2 class="section-title">What is an SNToken?</h2>
+          <p class="section-subtitle">
+            SNTokens are single, indivisible number that lives on-chain. Every new mint takes the next
+            available integer – 1, 2, 3, and so on – forming a provable sequence of early supporters and
+            collectors.
+          </p>
+
+          <div class="steps-grid">
+              <div class="step-card">
+                <div class="step-index">Step 1</div>
+                <div class="step-title">Connect your wallet</div>
+                <div class="step-body">
+                  Use a Web3 wallet like MetaMask to connect on Ethereum. No signup, no email – just your address.
+                </div>
+              </div>
+            <div class="step-card">
+              <div class="step-index">Step 2</div>
+              <div class="step-title">Mint the next number</div>
+              <div class="step-body">
+                The dapp shows you the next available number and its mint price. You can decide if you want to claim that spot in the sequence.
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-index">Step 3</div>
+              <div class="step-title">Hold or list for sale</div>
+              <div class="step-body">
+                Keep your numbers as a personal collection or list them on the on-chain marketplace with a price of your choice.
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-index">Step 4</div>
+              <div class="step-title">Trade the order</div>
+              <div class="step-body">
+                As more SNTokens are minted, early positions and “special” numbers can become interesting to both collectors and traders.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-inner">
+          <h2 class="section-title">Designed to be simple, transparent, and on-chain.</h2>
+          <p class="section-subtitle">
+            SNTokens combine a minimal concept – owning a number in a sequence – with a fully on-chain
+            marketplace. No mystery boxes, no hidden mechanics, just clear rules.
+          </p>
+
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-title">Sequential minting</div>
+              <div class="feature-body">
+                Every new mint takes the next integer. There is no skipping, no custom IDs, and no pre-minted
+                supply. The sequence itself is the story.
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-title">On-chain pricing logic</div>
+              <div class="feature-body">
+                Mint prices are calculated on-chain via a separate pricing strategy contract, keeping the
+                logic transparent and upgradable without touching ownership.
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-title">Built-in marketplace</div>
+              <div class="feature-body">
+                List your SNTokens directly in the dapp. Buyers pay on-chain, and the contract automatically
+                handles fees and payouts to sellers.
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-title">Visual identity per number</div>
+              <div class="feature-body">
+                Each number is rendered with a deterministic visual theme in the app, giving your tokens a
+                recognizable identity beyond the digits.
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-title">No central accounts</div>
+              <div class="feature-body">
+                SNTokens are standard ERC-721 tokens. You keep full control in your own wallet – no custodial
+                accounts or off-chain balances.
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-title">Straightforward economics</div>
+              <div class="feature-body">
+                Marketplace fees are transparent and fixed in the contract. Sellers receive the rest. No hidden
+                revenue streams or surprise charges.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-inner">
+          <h2 class="section-title">For collectors and for traders.</h2>
+          <p class="section-subtitle">
+            Whether you enjoy owning meaningful numbers or exploring simple on-chain market dynamics, SNTokens
+            gives you a minimal but expressive canvas to play with.
+          </p>
+
+          <div class="split-grid">
+            <div class="split-card">
+              <div class="split-title">For collectors</div>
+              <ul class="split-list">
+                <li>Secure a low number and keep it as a digital badge of being early.</li>
+                <li>Curate a set of meaningful numbers – birthdays, lucky numbers, or visual patterns.</li>
+                <li>Show your collection directly in the dapp with a consistent visual style.</li>
+              </ul>
+            </div>
+            <div class="split-card">
+              <div class="split-title">For traders</div>
+              <ul class="split-list">
+                <li>Speculate on how early positions might be valued as the sequence grows.</li>
+                <li>List and reprice SNTokens using the built-in, on-chain marketplace.</li>
+                <li>Trade directly on Ethereum with transparent rules and settled-on-chain payments.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-inner">
+          <h2 class="section-title">FAQ.</h2>
+          <p class="section-subtitle">
+            A few quick answers to common questions about SNTokens and how the system works.
+          </p>
+
+          <div class="faq-grid">
+            <div class="faq-item">
+              <div class="faq-q">Is an SNToken a cryptocurrency?</div>
+              <div class="faq-a">
+                No. Each SNToken is an ERC-721 NFT-style token representing a single number in a sequence.
+                There is no separate fungible currency attached to the project.
+              </div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">What do I need to try this?</div>
+              <div class="faq-a">
+                You need a Web3 wallet (such as MetaMask) and some ETH on Ethereum for gas and minting.
+                The dapp guides you through connecting your wallet.
+              </div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">Can I lose money?</div>
+              <div class="faq-a">
+                Yes. SNTokens are experimental digital collectibles. There is no guarantee of profit, and minting
+                or trading should be treated as a speculative activity.
+              </div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">Is the code open and transparent?</div>
+              <div class="faq-a">
+                Yes. The smart contracts and dapp code are published on GitHub and verified on Etherscan so anyone can inspect how the system works.
+              </div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">Is this live on mainnet?</div>
+              <div class="faq-a">
+                Yes. SNToken contracts are deployed on Ethereum mainnet and verified on Etherscan. You can mint, list, and buy directly from your wallet.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="contracts">
+        <div class="section-inner">
+          <h2 class="section-title">Verified Ethereum contracts.</h2>
+          <p class="section-subtitle">
+            Live on Ethereum. View the core contracts on Etherscan.
+          </p>
+          <div class="contract-link-row">
+            <a class="contract-link" href="https://etherscan.io/address/0x9464C16f646AB7eD45d2629e02dC9D2942E6c599">NumberToken on Etherscan</a>
+            <a class="contract-link" href="https://etherscan.io/address/0x0d1Ecb4aA1691CDE41eD1e6Ecc60bcc6863F7a5E">Marketplace on Etherscan</a>
+          </div>
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-title">LinearPricing</div>
+              <div class="feature-body">
+                <a class="contract-address" href="https://etherscan.io/address/0xFd6eA9230891391C0645FBaE58f69F044ab98720">0xFd6eA9230891391C0645FBaE58f69F044ab98720</a>
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-title">NumberToken</div>
+              <div class="feature-body">
+                <a class="contract-address" href="https://etherscan.io/address/0x9464C16f646AB7eD45d2629e02dC9D2942E6c599">0x9464C16f646AB7eD45d2629e02dC9D2942E6c599</a>
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-title">NumberTokenMarketplace</div>
+              <div class="feature-body">
+                <a class="contract-address" href="https://etherscan.io/address/0x0d1Ecb4aA1691CDE41eD1e6Ecc60bcc6863F7a5E">0x0d1Ecb4aA1691CDE41eD1e6Ecc60bcc6863F7a5E</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div>
+          SNToken · Sequential Number Token. Live on Ethereum.
+        </div>
+        <div class="footer-links">
+          <a href="/marketplace/" class="footer-link">Open Marketplace</a>
+          <a href="https://github.com/<YOUR-USERNAME>/<YOUR-REPO>" class="footer-link">GitHub</a>
+          <a href="#contracts" class="footer-link">Smart contracts</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

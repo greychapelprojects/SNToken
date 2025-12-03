@@ -1,0 +1,23 @@
+{
+  "name": "SNToken",
+  "description": "A limited series of 5001 fully on-chain numbers on Ethereum. Each number from 1–5001 is represented as an on-chain SVG NFT, minted sequentially and tradable through a custom built marketplace.",
+  "version": "1.0.0",
+  "network": "Ethereum Mainnet",
+  "contracts": {
+    "LinearPricing": "0xFd6eA9230891391C0645FBaE58f69F044ab98720",
+    "NumberToken": "0x9464C16f646AB7eD45d2629e02dC9D2942E6c599",
+    "NumberTokenMarketplace": "0x0d1Ecb4aA1691CDE41eD1e6Ecc60bcc6863F7a5E"
+  },
+  "website": "https://sn-token.com",
+  "repository": "https://github.com/",
+  "license": "MIT",
+  "features": [
+    "Fully on-chain SVG metadata",
+    "Fixed max supply of 5001",
+    "Sequential minting",
+    "Dynamic pricing via LinearPricing contract",
+    "Marketplace with listing, buying, canceling",
+    "Mint freeze and marketplace pause switches (Safe owner controlled)",
+    "OpenZeppelin-based security"
+  ]
+}
